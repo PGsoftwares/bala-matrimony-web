@@ -556,13 +556,6 @@ class ProfileController extends Controller
 
     private function updateFamilyInfo(Request $request, $userId): void
     {
-        if ($request->hasAny(['father_name', 'mother_name'])) {
-            $request->validate([
-                'father_name' => 'required|string|max:255',
-                'mother_name' => 'required|string|max:255',
-            ]);
-        }
-
         $updateData = $request->only([
             'father_name', 'father_profession', 'mother_name', 'mother_profession', 'family_type', 'family_status',
             'family_values', 'family_god', 'no_of_brother',

@@ -99,6 +99,8 @@ class AllProfilesController extends Controller
             return redirect()->back()->with('error', 'User not found.');
         }
 
+        $isOwnProfile = $authUser && ($authUser == $profile->user_id);
+
         // Incomplete or non-active profile should not be shown to other users
         if (!$isOwnProfile && ($profile->status !== 'active' || ($profile->register_step ?? 0) < 7)) {
             return redirect()->back()->with('error', 'Profile is not available or incomplete.');
@@ -110,7 +112,6 @@ class AllProfilesController extends Controller
             ->where('user_id', $authUser)
             ->where('profile_id', $profile->user_id)
             ->exists();
-        $isOwnProfile = $authUser && ($authUser == $profile->user_id);
         $isContactViewed = $contactRequested || $isOwnProfile;
 
         // Calculate for the profile

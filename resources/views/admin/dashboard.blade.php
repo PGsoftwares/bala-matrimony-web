@@ -48,10 +48,11 @@
                                             <div class="mb-3 font-size-12">
                                                 <a href="{{ url('admin/users?status=active') }}" class="text-success fw-semibold">Active: {{ $totalActive }}</a> | 
                                                 <a href="{{ url('admin/users?status=pending') }}" class="text-warning fw-semibold">Pending: {{ $totalPending }}</a> | 
-                                                <a href="{{ url('admin/users?status=deactivated') }}" class="text-danger fw-semibold">Inactive: {{ $totalInactive }}</a>
+                                                <a href="{{ url('admin/users?status=deactivated') }}" class="text-danger fw-semibold">Inactive: {{ $totalInactive }}</a> | 
+                                                <a href="{{ url('admin/users?status=incomplete') }}" class="text-primary fw-semibold">Partial: {{ $partialUsers }}</a>
                                             </div>
                                             <div class="d-flex align-items-center justify-content-between">
-                                                <a href="{{ url('admin/users?completed=1') }}" class="text-muted text-decoration-underline fw-medium fs-13">View all</a>
+                                                <a href="{{ url('admin/users') }}" class="text-muted text-decoration-underline fw-medium fs-13">View all</a>
                                             </div>
                                         </div>
                                     </div>
@@ -77,10 +78,11 @@
                                             <div class="mb-3 font-size-12">
                                                 <a href="{{ url('admin/users?gender=male&status=active') }}" class="text-success fw-semibold">Active: {{ $totalMaleActive }}</a> | 
                                                 <a href="{{ url('admin/users?gender=male&status=pending') }}" class="text-warning fw-semibold">Pending: {{ $totalMalePending }}</a> | 
-                                                <a href="{{ url('admin/users?gender=male&status=deactivated') }}" class="text-danger fw-semibold">Inactive: {{ $totalMaleInactive }}</a>
+                                                <a href="{{ url('admin/users?gender=male&status=deactivated') }}" class="text-danger fw-semibold">Inactive: {{ $totalMaleInactive }}</a> | 
+                                                <a href="{{ url('admin/users?gender=male&status=incomplete') }}" class="text-primary fw-semibold">Partial: {{ $partialMale }}</a>
                                             </div>
                                             <div class="d-flex align-items-center justify-content-between">
-                                                <a href="{{ url('admin/users?gender=male&completed=1') }}" class="text-muted text-decoration-underline fw-medium fs-13">View all</a>
+                                                <a href="{{ url('admin/users?gender=male') }}" class="text-muted text-decoration-underline fw-medium fs-13">View all</a>
                                             </div>
                                         </div>
                                     </div>
@@ -106,10 +108,11 @@
                                             <div class="mb-3 font-size-12">
                                                 <a href="{{ url('admin/users?gender=female&status=active') }}" class="text-success fw-semibold">Active: {{ $totalFemaleActive }}</a> | 
                                                 <a href="{{ url('admin/users?gender=female&status=pending') }}" class="text-warning fw-semibold">Pending: {{ $totalFemalePending }}</a> | 
-                                                <a href="{{ url('admin/users?gender=female&status=deactivated') }}" class="text-danger fw-semibold">Inactive: {{ $totalFemaleInactive }}</a>
+                                                <a href="{{ url('admin/users?gender=female&status=deactivated') }}" class="text-danger fw-semibold">Inactive: {{ $totalFemaleInactive }}</a> | 
+                                                <a href="{{ url('admin/users?gender=female&status=incomplete') }}" class="text-primary fw-semibold">Partial: {{ $partialFemale }}</a>
                                             </div>
                                             <div class="d-flex align-items-center justify-content-between">
-                                                <a href="{{ url('admin/users?gender=female&completed=1') }}" class="text-muted text-decoration-underline fw-medium fs-13">View all</a>
+                                                <a href="{{ url('admin/users?gender=female') }}" class="text-muted text-decoration-underline fw-medium fs-13">View all</a>
                                             </div>
                                         </div>
                                     </div>

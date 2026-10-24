@@ -123,13 +123,8 @@ class UserProfileController extends Controller
                 $query->where('users.status', '=', 'pending')
                       ->where('users.register_step', '>=', 7);
             } else {
-                $query->where("users.status", '=', $status)
-                      ->where('users.register_step', '>=', 7);
+                $query->where("users.status", '=', $status);
             }
-        }
-
-        if ($request->input('completed') == '1') {
-            $query->where('users.register_step', '>=', 7);
         }
 
         // Paginate results
@@ -308,13 +303,8 @@ class UserProfileController extends Controller
                 $query->where('users.status', '=', 'pending')
                       ->where('users.register_step', '>=', 7);
             } else {
-                $query->where('users.status', '=', $statusVal)
-                      ->where('users.register_step', '>=', 7);
+                $query->where('users.status', '=', $statusVal);
             }
-        }
-
-        if ($request->input('completed') == '1') {
-            $query->where('users.register_step', '>=', 7);
         }
 
         foreach ($filters as $param => $column) {

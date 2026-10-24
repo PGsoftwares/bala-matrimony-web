@@ -21,23 +21,20 @@ class AdminController extends Controller
         // Total counts
         $totalUsers = DB::table('users')->where('role', '!=', 'admin')->count();
 
-        // Standard users (only fully completed profiles)
+        // Standard users
         $totalStandard = DB::table('users')
             ->join('user_details', 'users.id', '=', 'user_details.user_id')
-            ->where('users.role', '=', 'standard')
-            ->where('users.register_step', '>=', 7)
+            ->where('role', '=', 'standard')
             ->count();
         $totalStandardMale = DB::table('users')
             ->join('user_details', 'users.id', '=', 'user_details.user_id')
             ->where('users.role', '=', 'standard')
             ->where('user_details.gender', '=', 'Male')
-            ->where('users.register_step', '>=', 7)
             ->count();
         $totalStandardFemale = DB::table('users')
             ->join('user_details', 'users.id', '=', 'user_details.user_id')
             ->where('users.role', '=', 'standard')
             ->where('user_details.gender', '=', 'Female')
-            ->where('users.register_step', '>=', 7)
             ->count();
 
         // Professional users
@@ -115,11 +112,10 @@ class AdminController extends Controller
 //        $membershipDiamond = getMembershipCount('Existing');
 
 
-        // Total Standard status counts (only fully completed profiles)
+        // Total Standard status counts
         $totalActive = DB::table('users')
             ->join('user_details', 'users.id', '=', 'user_details.user_id')
             ->where('users.role', '=', 'standard')
-            ->where('users.register_step', '>=', 7)
             ->where('users.status', '=', 'active')
             ->count();
         $totalPending = DB::table('users')
@@ -131,16 +127,14 @@ class AdminController extends Controller
         $totalInactive = DB::table('users')
             ->join('user_details', 'users.id', '=', 'user_details.user_id')
             ->where('users.role', '=', 'standard')
-            ->where('users.register_step', '>=', 7)
             ->whereIn('users.status', ['deactivated', 'inactive'])
             ->count();
 
-        // Male Standard status counts (only fully completed profiles)
+        // Male Standard status counts
         $totalMaleActive = DB::table('users')
             ->join('user_details', 'users.id', '=', 'user_details.user_id')
             ->where('users.role', '=', 'standard')
             ->where('user_details.gender', '=', 'Male')
-            ->where('users.register_step', '>=', 7)
             ->where('users.status', '=', 'active')
             ->count();
         $totalMalePending = DB::table('users')
@@ -154,16 +148,14 @@ class AdminController extends Controller
             ->join('user_details', 'users.id', '=', 'user_details.user_id')
             ->where('users.role', '=', 'standard')
             ->where('user_details.gender', '=', 'Male')
-            ->where('users.register_step', '>=', 7)
             ->whereIn('users.status', ['deactivated', 'inactive'])
             ->count();
 
-        // Female Standard status counts (only fully completed profiles)
+        // Female Standard status counts
         $totalFemaleActive = DB::table('users')
             ->join('user_details', 'users.id', '=', 'user_details.user_id')
             ->where('users.role', '=', 'standard')
             ->where('user_details.gender', '=', 'Female')
-            ->where('users.register_step', '>=', 7)
             ->where('users.status', '=', 'active')
             ->count();
         $totalFemalePending = DB::table('users')
@@ -177,7 +169,6 @@ class AdminController extends Controller
             ->join('user_details', 'users.id', '=', 'user_details.user_id')
             ->where('users.role', '=', 'standard')
             ->where('user_details.gender', '=', 'Female')
-            ->where('users.register_step', '>=', 7)
             ->whereIn('users.status', ['deactivated', 'inactive'])
             ->count();
 

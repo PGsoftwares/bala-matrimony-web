@@ -945,19 +945,6 @@ class AuthController extends Controller
     public function RegisterFamilyDetails(Request $request): JsonResponse
     {
         try {
-            $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
-                'father_name' => 'required|string|max:255',
-                'mother_name' => 'required|string|max:255',
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 'failure',
-                    'message' => $validator->errors()->first(),
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
-
             $user_id = $request->input('user_id');
             $propertyDetailsString = DataController::formatPropertyDetails($request->input('property_details'));
 
