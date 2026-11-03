@@ -100,6 +100,12 @@ class ImageCropper {
 
     handleFormSubmit(e) {
         const croppedInput = document.getElementById(this.croppedInputId);
+
+        // If image was selected and cropper is active, but user didn't manually click "Crop Image"
+        if (this.cropper && (!croppedInput || !croppedInput.value)) {
+            this.handleCrop();
+        }
+
         if (croppedInput && croppedInput.value) {
             e.preventDefault();
             fetch(croppedInput.value)
@@ -108,7 +114,17 @@ class ImageCropper {
                     const file = new File([blob], "cropped-image.jpg", { type: "image/jpeg" });
                     const dataTransfer = new DataTransfer();
                     dataTransfer.items.add(file);
-                    document.getElementById(this.inputId).files = dataTransfer.files;
+                    const fileInput = document.getElementById(this.inputId);
+                    if (fileInput) {
+                        try {
+                            fileInput.files = dataTransfer.files;
+                        } catch (err) {
+                            // Some older browsers might restrict setting files property
+                        }
+                    }
+                    e.target.submit();
+                })
+                .catch(() => {
                     e.target.submit();
                 });
         }

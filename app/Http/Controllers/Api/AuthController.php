@@ -570,7 +570,7 @@ class AuthController extends Controller
 
         return response()->json(['sub_castes_list' => $subCastes]);
     }
-    
+
     public function getAllEducation(Request $request): JsonResponse
     {
         $educationLevels = DB::table('education_level')
@@ -774,16 +774,44 @@ class AuthController extends Controller
 
             // Handle file or base64 uploads
             $profileImageName = null;
-            if ($request->hasFile('profile_image')) {
-                $profileImage = $request->file('profile_image');
-                $profileImageName = date('dmYHis') . '.' . $profileImage->getClientOriginalExtension();
-                $profileImage->move(public_path('Profile Image'), $profileImageName);
-            } elseif ($request->filled('profile_image') && strpos($request->input('profile_image'), 'base64') !== false) {
-                $image_parts = explode(";base64,", $request->input('profile_image'));
-                if (isset($image_parts[1])) {
-                    $image_base64 = base64_decode($image_parts[1]);
-                    $profileImageName = date('dmY_His') . '.jpg';
-                    file_put_contents(public_path('Profile Image/' . $profileImageName), $image_base64);
+            $profileFile = $request->file('profile_image')
+                ?? $request->file('image')
+                ?? $request->file('photo');
+
+            if ($profileFile && $profileFile->isValid()) {
+                $profileImageName = date('dmYHis') . '_' . uniqid() . '.' . $profileFile->getClientOriginalExtension();
+                $dir = public_path('Profile Image');
+                if (!is_dir($dir)) {
+                    @mkdir($dir, 0777, true);
+                }
+                $profileFile->move($dir, $profileImageName);
+            } else {
+                $base64Input = $request->input('profile_image')
+                    ?? $request->input('image')
+                    ?? $request->input('photo');
+
+                if (!empty($base64Input) && is_string($base64Input)) {
+                    $image_base64 = null;
+                    if (strpos($base64Input, ';base64,') !== false) {
+                        $image_parts = explode(';base64,', $base64Input);
+                        if (isset($image_parts[1])) {
+                            $image_base64 = base64_decode($image_parts[1]);
+                        }
+                    } else {
+                        $decoded = base64_decode($base64Input, true);
+                        if ($decoded !== false && strlen($decoded) > 50) {
+                            $image_base64 = $decoded;
+                        }
+                    }
+
+                    if ($image_base64 !== null) {
+                        $dir = public_path('Profile Image');
+                        if (!is_dir($dir)) {
+                            @mkdir($dir, 0777, true);
+                        }
+                        $profileImageName = date('dmY_His') . '_' . uniqid() . '.jpg';
+                        file_put_contents($dir . '/' . $profileImageName, $image_base64);
+                    }
                 }
             }
 
@@ -803,7 +831,11 @@ class AuthController extends Controller
             }
 
             DB::table('user_details')->updateOrInsert(['user_id' => $user_id], $personalDetails);
-            DB::table('users')->where('id', $user_id)->update(['register_step' => 1]);
+            $userUpdate = ['register_step' => 1];
+            if ($profileImageName) {
+                $userUpdate['photo'] = $profileImageName;
+            }
+            DB::table('users')->where('id', $user_id)->update($userUpdate);
             return response()->json([
                 'status' => 'success',
                 'message' => 'Personal Details registration completed successfully.',
@@ -1193,16 +1225,44 @@ class AuthController extends Controller
 
         // Handle file uploads or base64
         $profileImageName = null;
-        if ($request->hasFile('profile_image')) {
-            $profileImage = $request->file('profile_image');
-            $profileImageName = time() . '_profile.' . $profileImage->getClientOriginalExtension();
-            $profileImage->move(public_path('Profile Image'), $profileImageName);
-        } elseif ($request->filled('profile_image') && strpos($request->input('profile_image'), 'base64') !== false) {
-            $image_parts = explode(";base64,", $request->input('profile_image'));
-            if (isset($image_parts[1])) {
-                $image_base64 = base64_decode($image_parts[1]);
-                $profileImageName = date('dmY_His') . '.jpg';
-                file_put_contents(public_path('Profile Image/' . $profileImageName), $image_base64);
+        $profileFile = $request->file('profile_image')
+            ?? $request->file('image')
+            ?? $request->file('photo');
+
+        if ($profileFile && $profileFile->isValid()) {
+            $profileImageName = time() . '_profile.' . $profileFile->getClientOriginalExtension();
+            $dir = public_path('Profile Image');
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0777, true);
+            }
+            $profileFile->move($dir, $profileImageName);
+        } else {
+            $base64Input = $request->input('profile_image')
+                ?? $request->input('image')
+                ?? $request->input('photo');
+
+            if (!empty($base64Input) && is_string($base64Input)) {
+                $image_base64 = null;
+                if (strpos($base64Input, ';base64,') !== false) {
+                    $image_parts = explode(';base64,', $base64Input);
+                    if (isset($image_parts[1])) {
+                        $image_base64 = base64_decode($image_parts[1]);
+                    }
+                } else {
+                    $decoded = base64_decode($base64Input, true);
+                    if ($decoded !== false && strlen($decoded) > 50) {
+                        $image_base64 = $decoded;
+                    }
+                }
+
+                if ($image_base64 !== null) {
+                    $dir = public_path('Profile Image');
+                    if (!is_dir($dir)) {
+                        @mkdir($dir, 0777, true);
+                    }
+                    $profileImageName = date('dmY_His') . '_' . uniqid() . '.jpg';
+                    file_put_contents($dir . '/' . $profileImageName, $image_base64);
+                }
             }
         }
 
@@ -1210,13 +1270,35 @@ class AuthController extends Controller
         if ($request->hasFile('horoscope_image')) {
             $horoscopeImage = $request->file('horoscope_image');
             $horoscopeImageName = time() . '_horoscope.' . $horoscopeImage->getClientOriginalExtension();
-            $horoscopeImage->move(public_path('Horoscope Image'), $horoscopeImageName);
-        } elseif ($request->filled('horoscope_image') && strpos($request->input('horoscope_image'), 'base64') !== false) {
-            $image_parts = explode(";base64,", $request->input('horoscope_image'));
-            if (isset($image_parts[1])) {
-                $image_base64 = base64_decode($image_parts[1]);
-                $horoscopeImageName = date('dmY_His') . '.jpg';
-                file_put_contents(public_path('Horoscope Image/' . $horoscopeImageName), $image_base64);
+            $dirHoro = public_path('Horoscope Image');
+            if (!is_dir($dirHoro)) {
+                @mkdir($dirHoro, 0777, true);
+            }
+            $horoscopeImage->move($dirHoro, $horoscopeImageName);
+        } elseif ($request->filled('horoscope_image')) {
+            $horoInput = $request->input('horoscope_image');
+            if (is_string($horoInput)) {
+                $image_base64 = null;
+                if (strpos($horoInput, ';base64,') !== false) {
+                    $image_parts = explode(';base64,', $horoInput);
+                    if (isset($image_parts[1])) {
+                        $image_base64 = base64_decode($image_parts[1]);
+                    }
+                } else {
+                    $decoded = base64_decode($horoInput, true);
+                    if ($decoded !== false && strlen($decoded) > 50) {
+                        $image_base64 = $decoded;
+                    }
+                }
+
+                if ($image_base64 !== null) {
+                    $dirHoro = public_path('Horoscope Image');
+                    if (!is_dir($dirHoro)) {
+                        @mkdir($dirHoro, 0777, true);
+                    }
+                    $horoscopeImageName = date('dmY_His') . '_' . uniqid() . '.jpg';
+                    file_put_contents($dirHoro . '/' . $horoscopeImageName, $image_base64);
+                }
             }
         }
 
@@ -1241,15 +1323,25 @@ class AuthController extends Controller
             'user_id' => $user_id,
             'birth_time' => $birthTime,
             'property_details' => $propertyDetailsString,
-            'profile_image' => $profileImageName,
-            'horoscope_image' => $horoscopeImageName,
             'listed_community' => $request->has('listed_community') && $request->input('listed_community') ? 1 : 0,
             'listed_state' => $request->has('listed_state') && $request->input('listed_state') ? 1 : 0,
             'listed_city' => $request->has('listed_city') && $request->input('listed_city') ? 1 : 0,
         ]);
 
+        if (!empty($profileImageName)) {
+            $registerDetails['profile_image'] = $profileImageName;
+        }
+
+        if (!empty($horoscopeImageName)) {
+            $registerDetails['horoscope_image'] = $horoscopeImageName;
+        }
+
         $deviceToken = $request->input('device_token');
-        DB::table('users')->where('id', $user_id)->update(['device_token' => $deviceToken, 'status' => 'pending']);
+        $userUpdate = ['device_token' => $deviceToken, 'status' => 'pending'];
+        if (!empty($profileImageName)) {
+            $userUpdate['photo'] = $profileImageName;
+        }
+        DB::table('users')->where('id', $user_id)->update($userUpdate);
 
         // Insert or update record
         DB::table('user_details')->updateOrInsert(

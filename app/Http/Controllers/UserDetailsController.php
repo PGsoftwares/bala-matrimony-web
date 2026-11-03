@@ -120,43 +120,55 @@ class  UserDetailsController extends Controller
         $section = $request->input('update_section');
 
         switch ($section) {
+            case 'profile_image':
+                $profileImage = $this->handleProfileImageUpload(
+                    $request,
+                    $userDetail->profile_image,
+                    'Profile Image',
+                    'profile_image'
+                );
+
+                if ($profileImage && $profileImage !== $userDetail->profile_image) {
+                    DB::table('user_details')->where('user_id', $id)->update(['profile_image' => $profileImage]);
+                    DB::table('users')->where('id', $id)->update(['photo' => $profileImage]);
+                    return redirect()->route('user-details.show', $id)->with('success', 'Profile image updated successfully.');
+                }
+
+                return redirect()->route('user-details.show', $id)->with('error', 'Please select an image to upload.');
+
             case 'personal':
                 $rules = [
-                    'profile_for' => 'required',
-                    'gender' => 'required',
-                    'dob' => 'required',
-                    'birth_country' => 'required',
-                    'birth_state' => 'required',
-                    'birth_city' => 'required',
-                    'mother_tongue' => 'required',
-                    'marital_status' => 'required',
-                    'religion' => 'required',
-                    'caste' => 'required',
-                    'sub_caste' => 'required',
-                    'height' => 'required',
-                    'weight' => 'required',
-                    'physical_status' => 'required',
-                    'skin_tone' => 'required',
-                    'body_type' => 'required',
-                    'eating_habit' => 'required',
-                    'drinking_habit' => 'required',
-                    'smoking_habit' => 'required',
-                    'profile_image' => 'nullable|string',
+                    'profile_for' => 'nullable',
+                    'gender' => 'nullable',
+                    'dob' => 'nullable',
+                    'birth_country' => 'nullable',
+                    'birth_state' => 'nullable',
+                    'birth_city' => 'nullable',
+                    'mother_tongue' => 'nullable',
+                    'marital_status' => 'nullable',
+                    'religion' => 'nullable',
+                    'caste' => 'nullable',
+                    'sub_caste' => 'nullable',
+                    'height' => 'nullable',
+                    'weight' => 'nullable',
+                    'physical_status' => 'nullable',
+                    'skin_tone' => 'nullable',
+                    'body_type' => 'nullable',
+                    'eating_habit' => 'nullable',
+                    'drinking_habit' => 'nullable',
+                    'smoking_habit' => 'nullable',
+                    'profile_image' => 'nullable',
+                    'profile_image_file' => 'nullable|image|max:10240',
                 ];
-
-                $hasHour = $request->filled('hour') || $request->filled('birth_hour');
-                $hasAmpm = $request->filled('ampm') || $request->filled('birth_ampm');
-                if (!$request->filled('birth_time') && (!$hasHour || !$hasAmpm)) {
-                    $rules['hour'] = 'required';
-                    $rules['ampm'] = 'required';
-                }
 
                 $request->validate($rules);
 
-                $profileImage = $this->handleBase64Image(
-                    $request->input('profile_image'),
+                $profileImage = $this->handleProfileImageUpload(
+                    $request,
                     $userDetail->profile_image,
-                    'Profile Image'
+                    'Profile Image',
+                    'profile_image_file',
+                    'profile_image'
                 );
 
                 $formattedBirthTime = null;
@@ -171,32 +183,35 @@ class  UserDetailsController extends Controller
                 }
 
                 $personalInfo = [
-                    'profile_for' => $request->input('profile_for'),
-                    'gender' => $request->input('gender'),
-                    'dob' => $request->input('dob'),
-                    'birth_time' => $formattedBirthTime,
-                    'birth_country' => $request->input('birth_country'),
-                    'birth_state' => $request->input('birth_state'),
-                    'birth_city' => $request->input('birth_city'),
-                    'ethnicity' => $request->input('ethnicity'),
-                    'nationality' => $request->input('nationality'),
-                    'mother_tongue' => $request->input('mother_tongue'),
-                    'marital_status' => $request->input('marital_status'),
-                    'skin_tone' => $request->input('skin_tone'),
-                    'height' => $request->input('height'),
-                    'weight' => $request->input('weight'),
-                    'body_type' => $request->input('body_type'),
-                    'physical_status' => $request->input('physical_status'),
-                    'eating_habit' => $request->input('eating_habit'),
-                    'drinking_habit' => $request->input('drinking_habit'),
-                    'smoking_habit' => $request->input('smoking_habit'),
-                    'religion' => $request->input('religion'),
-                    'caste' => $request->input('caste'),
-                    'sub_caste' => $request->input('sub_caste'),
+                    'profile_for' => $request->input('profile_for') ?? $userDetail->profile_for,
+                    'gender' => $request->input('gender') ?? $userDetail->gender,
+                    'dob' => $request->input('dob') ?? $userDetail->dob,
+                    'birth_time' => $formattedBirthTime ?? $userDetail->birth_time,
+                    'birth_country' => $request->input('birth_country') ?? $userDetail->birth_country,
+                    'birth_state' => $request->input('birth_state') ?? $userDetail->birth_state,
+                    'birth_city' => $request->input('birth_city') ?? $userDetail->birth_city,
+                    'ethnicity' => $request->input('ethnicity') ?? $userDetail->ethnicity,
+                    'nationality' => $request->input('nationality') ?? $userDetail->nationality,
+                    'mother_tongue' => $request->input('mother_tongue') ?? $userDetail->mother_tongue,
+                    'marital_status' => $request->input('marital_status') ?? $userDetail->marital_status,
+                    'skin_tone' => $request->input('skin_tone') ?? $userDetail->skin_tone,
+                    'height' => $request->input('height') ?? $userDetail->height,
+                    'weight' => $request->input('weight') ?? $userDetail->weight,
+                    'body_type' => $request->input('body_type') ?? $userDetail->body_type,
+                    'physical_status' => $request->input('physical_status') ?? $userDetail->physical_status,
+                    'eating_habit' => $request->input('eating_habit') ?? $userDetail->eating_habit,
+                    'drinking_habit' => $request->input('drinking_habit') ?? $userDetail->drinking_habit,
+                    'smoking_habit' => $request->input('smoking_habit') ?? $userDetail->smoking_habit,
+                    'religion' => $request->input('religion') ?? $userDetail->religion,
+                    'caste' => $request->input('caste') ?? $userDetail->caste,
+                    'sub_caste' => $request->input('sub_caste') ?? $userDetail->sub_caste,
                     'profile_image' => $profileImage,
                 ];
 
                 DB::table('user_details')->where('user_id', $id)->update($personalInfo);
+                if ($profileImage) {
+                    DB::table('users')->where('id', $id)->update(['photo' => $profileImage]);
+                }
                 return redirect()->route('user-details.show', $id)->with('success', 'Personal Details updated successfully');
 
             case 'education':
@@ -381,21 +396,98 @@ class  UserDetailsController extends Controller
         }
     }
 
+    private function handleProfileImageUpload(Request $request, ?string $oldImageName, string $folder, string $fileKey = 'profile_image_file', string $base64Key = 'profile_image'): ?string
+    {
+        // 1. Direct file upload check
+        $file = $request->file($fileKey)
+            ?? $request->file('profile_image')
+            ?? $request->file('profile_image_file')
+            ?? $request->file('photo')
+            ?? $request->file('image');
+
+        if ($file && $file->isValid()) {
+            $folderPath = public_path($folder);
+            if (!is_dir($folderPath)) {
+                @mkdir($folderPath, 0777, true);
+            }
+
+            if (!empty($oldImageName) && file_exists($folderPath . '/' . $oldImageName)) {
+                @unlink($folderPath . '/' . $oldImageName);
+            }
+
+            $imageName = date('dmY_His') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($folderPath, $imageName);
+            return $imageName;
+        }
+
+        // 2. Base64 upload check
+        $base64Image = $request->input($base64Key)
+            ?? $request->input('profile_image')
+            ?? $request->input('cropped_image');
+
+        if (!empty($base64Image) && is_string($base64Image)) {
+            $image_base64 = null;
+            if (strpos($base64Image, ';base64,') !== false) {
+                $image_parts = explode(';base64,', $base64Image);
+                if (isset($image_parts[1])) {
+                    $image_base64 = base64_decode($image_parts[1]);
+                }
+            } else {
+                $decoded = base64_decode($base64Image, true);
+                if ($decoded !== false && strlen($decoded) > 50) {
+                    $image_base64 = $decoded;
+                }
+            }
+
+            if ($image_base64 !== null) {
+                $folderPath = public_path($folder);
+                if (!is_dir($folderPath)) {
+                    @mkdir($folderPath, 0777, true);
+                }
+
+                if (!empty($oldImageName) && file_exists($folderPath . '/' . $oldImageName)) {
+                    @unlink($folderPath . '/' . $oldImageName);
+                }
+
+                $imageName = date('dmY_His') . '_' . uniqid() . '.jpg';
+                file_put_contents($folderPath . '/' . $imageName, $image_base64);
+                return $imageName;
+            }
+        }
+
+        return $oldImageName;
+    }
+
     private function handleBase64Image(?string $base64Image, ?string $oldImageName, string $folder): ?string
     {
         if (!$base64Image) return $oldImageName;
 
-        if (!empty($oldImageName)) {
-            $oldImagePath = public_path($folder) . '/' . $oldImageName;
-            if (file_exists($oldImagePath)) unlink($oldImagePath);
+        $folderPath = public_path($folder);
+        if (!is_dir($folderPath)) {
+            @mkdir($folderPath, 0777, true);
         }
 
-        $image_parts = explode(";base64,", $base64Image);
-        if (count($image_parts) !== 2) return $oldImageName;
+        $image_base64 = null;
+        if (strpos($base64Image, ';base64,') !== false) {
+            $image_parts = explode(";base64,", $base64Image);
+            if (isset($image_parts[1])) {
+                $image_base64 = base64_decode($image_parts[1]);
+            }
+        } else {
+            $decoded = base64_decode($base64Image, true);
+            if ($decoded !== false && strlen($decoded) > 50) {
+                $image_base64 = $decoded;
+            }
+        }
 
-        $image_base64 = base64_decode($image_parts[1]);
-        $imageName = date('dmY_His') . '.jpg';
-        file_put_contents(public_path($folder) . '/' . $imageName, $image_base64);
+        if ($image_base64 === null) return $oldImageName;
+
+        if (!empty($oldImageName) && file_exists($folderPath . '/' . $oldImageName)) {
+            @unlink($folderPath . '/' . $oldImageName);
+        }
+
+        $imageName = date('dmY_His') . '_' . uniqid() . '.jpg';
+        file_put_contents($folderPath . '/' . $imageName, $image_base64);
 
         return $imageName;
     }
