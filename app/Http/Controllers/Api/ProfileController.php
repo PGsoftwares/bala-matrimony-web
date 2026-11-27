@@ -30,23 +30,27 @@ class ProfileController extends Controller
         $profilePackage = $profileId ? DataController::getUserPackageDetails($profileId)['package'] : '';
 
         // Fetch user details
-        $fetchUserDetails = function ($id) {
-            return DB::table('users')
+        $fetchUserDetails = function ($id, $isOwnProfile = false) {
+            $query = DB::table('users')
                 ->join('user_details', 'users.id', '=', 'user_details.user_id')
                 ->leftJoin('settings', 'user_details.user_id', '=', 'settings.user_id')
                 ->where('users.id', $id)
-                ->where('users.status', 'active')
-                ->where('users.register_step', '>=', 7)
-                ->select(
-                    'users.*', 'user_details.*',
-                    'settings.profile_picture_visibility', 'settings.horoscope_picture_visibility', 'settings.mobile_number_visibility', 'settings.email_visibility', 'settings.name_visibility', 'settings.date_of_birth_visibility',
-                    DB::raw('CASE WHEN users.email_verified_at IS NOT NULL THEN "Verified" ELSE "Not Verified" END as EmailVerifiedStatus')
-                )
-                ->first();
+                ->where('users.status', 'active');
+
+            if (!$isOwnProfile) {
+                $query->where('users.register_step', '>=', 7);
+            }
+
+            return $query->select(
+                'users.*', 'user_details.*',
+                'settings.profile_picture_visibility', 'settings.horoscope_picture_visibility', 'settings.mobile_number_visibility', 'settings.email_visibility', 'settings.name_visibility', 'settings.date_of_birth_visibility',
+                DB::raw('CASE WHEN users.email_verified_at IS NOT NULL THEN "Verified" ELSE "Not Verified" END as EmailVerifiedStatus')
+            )->first();
         };
 
-        $userAndUserDetails = $fetchUserDetails($userId);
-        $ProfileUserDetails = $profileId ? $fetchUserDetails($profileId) : null;
+        $isOwnProfile = empty($profileId) || $userId == $profileId;
+        $userAndUserDetails = $fetchUserDetails($userId, true);
+        $ProfileUserDetails = $profileId ? $fetchUserDetails($profileId, $isOwnProfile) : null;
 
         if (!$userAndUserDetails) {
             return response()->json(['status' => false, 'message' => 'User not found']);
@@ -313,26 +317,89 @@ class ProfileController extends Controller
 
     public function editProfileImage(Request $request): JsonResponse
     {
-        $userId = $request->input('user_id');
-        // Update Profile Image
-        if ($request->hasFile('profile_image')) {
-            $profileImage = $request->file('profile_image');
-            $profileImageName = time() . '.' . $profileImage->getClientOriginalExtension();
+        $userId = $request->input('user_id') ?? $request->input('id');
+        if (!$userId) {
+            return response()->json(['status' => false, 'message' => 'User ID is required'], 400);
+        }
 
-            $profileImageDirectory = public_path('Profile Image');
+        $user = DB::table('users')->where('id', $userId)->first();
+        if (!$user) {
+            return response()->json(['status' => false, 'message' => 'User not found'], 404);
+        }
 
-            $currentProfileImage = DB::table('user_details')->where('user_id', $userId)->value('profile_image');
+        $profileImageUpdated = false;
+        $profileImageName = null;
 
-            if ($currentProfileImage && file_exists($profileImageDirectory . '/' . basename($currentProfileImage))) {
-                unlink($profileImageDirectory . '/' . basename($currentProfileImage));
+        // 1. Check for file upload (profile_image, image, photo)
+        $profileFile = $request->file('profile_image')
+            ?? $request->file('image')
+            ?? $request->file('photo');
+
+        if ($profileFile && $profileFile->isValid()) {
+            $profileImageName = time() . '_' . uniqid() . '.' . $profileFile->getClientOriginalExtension();
+            $directory = public_path('Profile Image');
+            if (!is_dir($directory)) {
+                @mkdir($directory, 0777, true);
             }
 
-            $profileImage->move($profileImageDirectory, $profileImageName);
+            $currentImage = DB::table('user_details')->where('user_id', $userId)->value('profile_image');
+            if ($currentImage && file_exists($directory . '/' . basename($currentImage))) {
+                @unlink($directory . '/' . basename($currentImage));
+            }
 
-            DB::table('user_details')->where('user_id', $userId)->update(['profile_image' =>  $profileImageName]);
+            $profileFile->move($directory, $profileImageName);
+            $profileImageUpdated = true;
+        }
+
+        // 2. Check for base64 upload
+        $base64Input = $request->input('profile_image')
+            ?? $request->input('image')
+            ?? $request->input('photo');
+
+        if (!$profileImageUpdated && !empty($base64Input) && is_string($base64Input)) {
+            $image_base64 = null;
+            if (strpos($base64Input, ';base64,') !== false) {
+                $parts = explode(';base64,', $base64Input);
+                if (isset($parts[1])) {
+                    $image_base64 = base64_decode($parts[1]);
+                }
+            } else {
+                $decoded = base64_decode($base64Input, true);
+                if ($decoded !== false && strlen($decoded) > 50) {
+                    $image_base64 = $decoded;
+                }
+            }
+
+            if ($image_base64 !== null) {
+                $directory = public_path('Profile Image');
+                if (!is_dir($directory)) {
+                    @mkdir($directory, 0777, true);
+                }
+
+                $currentImage = DB::table('user_details')->where('user_id', $userId)->value('profile_image');
+                if ($currentImage && file_exists($directory . '/' . basename($currentImage))) {
+                    @unlink($directory . '/' . basename($currentImage));
+                }
+
+                $profileImageName = time() . '_' . uniqid() . '.jpg';
+                file_put_contents($directory . '/' . $profileImageName, $image_base64);
+                $profileImageUpdated = true;
+            }
+        }
+
+        if ($profileImageUpdated) {
+            DB::table('user_details')->updateOrInsert(
+                ['user_id' => $userId],
+                ['profile_image' => $profileImageName, 'updated_at' => now()]
+            );
+            DB::table('users')->where('id', $userId)->update([
+                'photo' => $profileImageName,
+                'updated_at' => now()
+            ]);
         }
 
         // Update Gallery Image
+        $galleryImageUpdated = false;
         if ($request->hasFile('gallery_image') && $request->has('gallery_image_id')) {
             $galleryImage = $request->file('gallery_image');
             $galleryImageName = time() . '.' . $galleryImage->getClientOriginalExtension();
@@ -344,18 +411,31 @@ class ProfileController extends Controller
             }
 
             $galleryImageDirectory = public_path('GalleryImage');
+            if (!is_dir($galleryImageDirectory)) {
+                @mkdir($galleryImageDirectory, 0777, true);
+            }
 
             if ($galleryImageRecord->image && file_exists($galleryImageDirectory . '/' . basename($galleryImageRecord->image))) {
-                unlink($galleryImageDirectory . '/' . basename($galleryImageRecord->image));
+                @unlink($galleryImageDirectory . '/' . basename($galleryImageRecord->image));
             }
 
             $galleryImage->move($galleryImageDirectory, $galleryImageName);
             DB::table('gallery')->where('id', $request->input('gallery_image_id'))->update(['image' => $galleryImageName]);
+            $galleryImageUpdated = true;
+        }
+
+        if (!$profileImageUpdated && !$galleryImageUpdated) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No image file or base64 data provided'
+            ], 422);
         }
 
         return response()->json([
             'status' => true,
-            'message' => 'Images updated successfully'
+            'message' => 'Images updated successfully',
+            'profile_image' => $profileImageName,
+            'image_url' => $profileImageName ? asset('Profile Image/' . $profileImageName) : null,
         ]);
     }
 
@@ -420,7 +500,7 @@ class ProfileController extends Controller
                 $hasUpdated = true;
             }
 
-            if ($request->hasAny(['profile_for', 'gender', 'dob', 'birth_time', 'hour', 'minute', 'ampm', 'birth_hour', 'birth_minute', 'birth_ampm', 'birth_country', 'birth_state', 'birth_city', 'mother_tongue', 'marital_status', 'religion', 'caste', 'sub_caste', 'new_community', 'listed_community', 'ethnicity', 'nationality', 'profile_image'])) {
+            if ($request->hasAny(['profile_for', 'gender', 'dob', 'birth_time', 'hour', 'minute', 'ampm', 'birth_hour', 'birth_minute', 'birth_ampm', 'birth_country', 'birth_state', 'birth_city', 'mother_tongue', 'marital_status', 'religion', 'caste', 'sub_caste', 'new_community', 'listed_community', 'ethnicity', 'nationality', 'profile_image', 'image', 'photo']) || $request->hasFile('profile_image') || $request->hasFile('image') || $request->hasFile('photo')) {
                 $this->updatePersonalInfo($request, $userId);
                 $hasUpdated = true;
             }
@@ -509,20 +589,54 @@ class ProfileController extends Controller
             $updateData['birth_time'] = $birthTime;
         }
 
-        if ($request->hasFile('profile_image')) {
+        $profileFile = $request->file('profile_image')
+            ?? $request->file('image')
+            ?? $request->file('photo');
+
+        if ($profileFile && $profileFile->isValid()) {
             $currentImage = DB::table('user_details')->where('user_id', $userId)->value('profile_image');
-            $updateData['profile_image'] = $this->handleFileUpload($request->file('profile_image'), 'Profile Image', $currentImage);
-        } elseif ($request->filled('profile_image') && strpos($request->input('profile_image'), 'base64') !== false) {
-            $image_parts = explode(";base64,", $request->input('profile_image'));
-            if (isset($image_parts[1])) {
-                $image_base64 = base64_decode($image_parts[1]);
-                $profileImageName = date('dmY_His') . '.jpg';
-                file_put_contents(public_path('Profile Image/' . $profileImageName), $image_base64);
-                $updateData['profile_image'] = $profileImageName;
+            $updateData['profile_image'] = $this->handleFileUpload($profileFile, 'Profile Image', $currentImage);
+        } else {
+            $base64Input = $request->input('profile_image')
+                ?? $request->input('image')
+                ?? $request->input('photo');
+
+            if (!empty($base64Input) && is_string($base64Input)) {
+                $image_base64 = null;
+                if (strpos($base64Input, ';base64,') !== false) {
+                    $image_parts = explode(';base64,', $base64Input);
+                    if (isset($image_parts[1])) {
+                        $image_base64 = base64_decode($image_parts[1]);
+                    }
+                } else {
+                    $decoded = base64_decode($base64Input, true);
+                    if ($decoded !== false && strlen($decoded) > 50) {
+                        $image_base64 = $decoded;
+                    }
+                }
+
+                if ($image_base64 !== null) {
+                    $directory = public_path('Profile Image');
+                    if (!is_dir($directory)) {
+                        @mkdir($directory, 0777, true);
+                    }
+                    $currentImage = DB::table('user_details')->where('user_id', $userId)->value('profile_image');
+                    if ($currentImage && file_exists($directory . '/' . basename($currentImage))) {
+                        @unlink($directory . '/' . basename($currentImage));
+                    }
+                    $profileImageName = date('dmY_His') . '_' . uniqid() . '.jpg';
+                    file_put_contents($directory . '/' . $profileImageName, $image_base64);
+                    $updateData['profile_image'] = $profileImageName;
+                }
             }
         }
 
-        DB::table('user_details')->where('user_id', $userId)->update($updateData);
+        if (!empty($updateData)) {
+            DB::table('user_details')->updateOrInsert(['user_id' => $userId], $updateData);
+            if (!empty($updateData['profile_image'])) {
+                DB::table('users')->where('id', $userId)->update(['photo' => $updateData['profile_image']]);
+            }
+        }
     }
 
     private function updatePhysicalInfo(Request $request, $userId): void

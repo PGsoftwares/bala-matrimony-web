@@ -69,9 +69,14 @@
                                                  style="max-width: 100%;height: 110px; cursor: zoom-in"
                                             >
                                         </div>
+                                        <div class="mt-2 text-start">
+                                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#uploadProfilePhotoModal">
+                                                <i class="bx bx-camera font-size-14 align-middle me-1"></i> Change Photo
+                                            </button>
+                                        </div>
                                     </div>
 
-                                    
+
                                         <div class="pt-3">
                                             <div class="row g-2">
                                                 <div class="col-6">
@@ -100,7 +105,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    
+
                                 </div>
                             </div>
                         </div>
@@ -358,20 +363,20 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
-                                                    <input type="date" class="form-control @error('dob') is-invalid @enderror" name="dob" value="{{ $userAndUserDetails->dob }}" required>
+                                                    <label class="form-label">Date of Birth</label>
+                                                    <input type="date" class="form-control @error('dob') is-invalid @enderror" name="dob" value="{{ $userAndUserDetails->dob }}">
                                                     @error('dob')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label class="form-label">Birth Time <span class="text-danger">*</span></label>
-                                                    <input type="time" class="form-control @error('birth_time') is-invalid @enderror" name="birth_time" value="{{ !empty($userAndUserDetails->birth_time) ? date('H:i', strtotime($userAndUserDetails->birth_time)) : '' }}" required>
+                                                    <label class="form-label">Birth Time</label>
+                                                    <input type="time" class="form-control @error('birth_time') is-invalid @enderror" name="birth_time" value="{{ !empty($userAndUserDetails->birth_time) ? date('H:i', strtotime($userAndUserDetails->birth_time)) : '' }}">
                                                     @error('birth_time')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label for="birth_country" class="form-label">Birth Country <span class="text-danger">*</span></label>
-                                                    <select class="form-control @error('birth_country') is-invalid @enderror" id="birth_country" name="birth_country" required>
+                                                    <label for="birth_country" class="form-label">Birth Country</label>
+                                                    <select class="form-control @error('birth_country') is-invalid @enderror" id="birth_country" name="birth_country">
                                                         <option value="">Select Country</option>
                                                         @foreach($locationData['birth_countries'] as $country)
                                                             <option value="{{ $country->name }}" {{ $userAndUserDetails->birth_country == $country->name ? 'selected' : '' }}>{{ $country->name }}</option>
@@ -381,8 +386,8 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label for="birth_state" class="form-label">Birth State <span class="text-danger">*</span></label>
-                                                    <select class="form-control @error('birth_state') is-invalid @enderror" id="birth_state" name="birth_state" required>
+                                                    <label for="birth_state" class="form-label">Birth State</label>
+                                                    <select class="form-control @error('birth_state') is-invalid @enderror" id="birth_state" name="birth_state">
                                                         <option value="">Select State</option>
                                                         @foreach($locationData['birth_states'] as $state)
                                                             <option value="{{ $state->name }}" {{ $userAndUserDetails->birth_state == $state->name ? 'selected' : '' }}>{{ $state->name }}</option>
@@ -392,8 +397,8 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label for="birth_city" class="form-label">Birth City <span class="text-danger">*</span></label>
-                                                    <select class="form-control @error('birth_city') is-invalid @enderror" id="birth_city" name="birth_city" required>
+                                                    <label for="birth_city" class="form-label">Birth City</label>
+                                                    <select class="form-control @error('birth_city') is-invalid @enderror" id="birth_city" name="birth_city">
                                                         <option value="">Select City</option>
                                                         @foreach($locationData['birth_cities'] as $city)
                                                             <option value="{{ $city->name }}" {{ $userAndUserDetails->birth_city == $city->name ? 'selected' : '' }}>{{ $city->name }}</option>
@@ -423,8 +428,8 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label class="form-label">Mother Tongue <span class="text-danger">*</span></label>
-                                                    <select class="form-select @error('mother_tongue') is-invalid @enderror" name="mother_tongue" required>
+                                                    <label class="form-label">Mother Tongue</label>
+                                                    <select class="form-select @error('mother_tongue') is-invalid @enderror" name="mother_tongue">
                                                         <option value="">Select Mother Tongue</option>
                                                         @foreach($db['languages'] as $language)
                                                             <option value="{{ $language->language }}" {{ $userAndUserDetails->mother_tongue == $language->language ? 'selected' : '' }}>{{ $language->language }}</option>
@@ -434,7 +439,7 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label class="form-label">Marital Status <span class="text-danger">*</span></label>
+                                                    <label class="form-label">Marital Status</label>
                                                     <select class="form-select @error('marital_status') is-invalid @enderror" name="marital_status">
                                                         <option value="">Select Marital Status</option>
                                                         @foreach($db['maritalStatuses'] as $maritalStatus)
@@ -445,7 +450,7 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label class="form-label">Religion <span class="text-danger">*</span></label>
+                                                    <label class="form-label">Religion</label>
                                                     <select class="form-select @error('religion') is-invalid @enderror" name="religion">
                                                         <option value="">Select Religion</option>
                                                         @foreach($db['religions'] as $religion)
@@ -456,7 +461,7 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label for="caste" class="form-label">Caste <span class="text-danger">*</span></label>
+                                                    <label for="caste" class="form-label">Caste</label>
                                                     <select class="form-select @error('caste') is-invalid @enderror" id="caste" name="caste">
                                                         <option value="">Select Caste</option>
                                                         @foreach($dropdownData['castes'] as $caste)
@@ -469,8 +474,8 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label for="sub_caste" class="form-label">Sub Caste <span class="text-danger">*</span></label>
-                                                    <select class="form-select @error('sub_caste') is-invalid @enderror" id="sub_caste" name="sub_caste" required>
+                                                    <label for="sub_caste" class="form-label">Sub Caste</label>
+                                                    <select class="form-select @error('sub_caste') is-invalid @enderror" id="sub_caste" name="sub_caste">
                                                         <option value="">Select Sub Caste</option>
                                                         @foreach($dropdownData['subCastes'] as $subCaste)
                                                             <option value="{{ $subCaste->name }}" {{ $userAndUserDetails->sub_caste == $subCaste->name ? 'selected' : '' }}>
@@ -535,8 +540,8 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label class="form-label">Eating Habit <span class="text-danger">*</span></label>
-                                                    <select class="form-select @error('eating_habit') is-invalid @enderror" name="eating_habit" required>
+                                                    <label class="form-label">Eating Habit</label>
+                                                    <select class="form-select @error('eating_habit') is-invalid @enderror" name="eating_habit">
                                                         <option value="">Select Eating Habit</option>
                                                         @foreach($db['eatingHabits'] as $eatingHabit)
                                                             <option value="{{ $eatingHabit->name }}" {{ $userAndUserDetails->eating_habit == $eatingHabit->name ? 'selected' : '' }}>{{ $eatingHabit->name }}</option>
@@ -546,8 +551,8 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label class="form-label">Drinking Habit <span class="text-danger">*</span></label>
-                                                    <select class="form-select @error('drinking_habit') is-invalid @enderror" name="drinking_habit" required>
+                                                    <label class="form-label">Drinking Habit</label>
+                                                    <select class="form-select @error('drinking_habit') is-invalid @enderror" name="drinking_habit">
                                                         <option value="">Select Drinking Habit</option>
                                                         @foreach($db['drinkingHabits'] as $drinkingHabit)
                                                             <option value="{{ $drinkingHabit->name }}" {{ $userAndUserDetails->drinking_habit == $drinkingHabit->name ? 'selected' : '' }}>{{ $drinkingHabit->name }}</option>
@@ -557,8 +562,8 @@
                                                 </div>
 
                                                 <div class="col-lg-6 mb-3">
-                                                    <label class="form-label">Smoking Habit <span class="text-danger">*</span></label>
-                                                    <select class="form-select @error('smoking_habit') is-invalid @enderror" name="smoking_habit" required>
+                                                    <label class="form-label">Smoking Habit</label>
+                                                    <select class="form-select @error('smoking_habit') is-invalid @enderror" name="smoking_habit">
                                                         <option value="">Select Smoking Habit</option>
                                                         @foreach($db['smokingHabits'] as $smokingHabit)
                                                             <option value="{{ $smokingHabit->name }}" {{ $userAndUserDetails->smoking_habit == $smokingHabit->name ? 'selected' : '' }}>{{ $smokingHabit->name }}</option>
@@ -569,7 +574,7 @@
 
                                                 <div class="col-lg-6 mb-3">
                                                     <label class="form-label">Profile Image</label>
-                                                    <input type="file" class="form-control" id="profileImageInput">
+                                                    <input type="file" class="form-control" id="profileImageInput" name="profile_image_file" accept="image/*">
                                                     <input type="hidden" name="profile_image" id="croppedImageInput">
                                                 </div>
 
@@ -1199,6 +1204,34 @@
 
         });
     </script>
+
+    <!-- Upload Profile Photo Modal -->
+    <div class="modal fade" id="uploadProfilePhotoModal" tabindex="-1" aria-labelledby="uploadProfilePhotoModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" action="{{ route('user-details.update', $userAndUserDetails->user_id) }}" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="update_section" value="profile_image">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="uploadProfilePhotoModalLabel">Update Profile Photo</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="modalProfileImage" class="form-label">Select Profile Photo</label>
+                            <input type="file" name="profile_image" id="modalProfileImage" class="form-control" accept="image/*" required>
+                            <small class="text-muted">Accepts JPG, JPEG, PNG, WEBP (Max 10MB)</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Upload Photo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     @include('admin.includes.footer')
 @endsection
