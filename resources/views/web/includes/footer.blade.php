@@ -62,6 +62,7 @@
                     <li><a class="text-white" href="{{ url('about-us') }}">About Us</a></li>
                     <li><a class="text-white" href="{{ url('contact-us') }}">Contact Us</a></li>
                     <li><a class="text-white" href="{{ url('privacy-policy') }}">Privacy Policy</a></li>
+                    <li><a class="text-white" href="{{ url('child-safety-standards') }}">Child Safety Standards</a></li>
                     <li><a class="text-white" href="{{ url('terms-and-condition') }}">Terms & Conditions</a></li>
                     <li><a class="text-white" href="{{ url('refund-policy') }}">Refund Policy</a></li>
                     <li><a class="text-white" href="{{ url('help') }}">Help</a></li>

@@ -87,6 +87,7 @@ Route::get('/', [WebController::class, 'index']);
 Route::get('terms-and-condition', [WebController::class, 'termsAndCondition']);
 Route::get('help', [WebController::class, 'Help']);
 Route::get('privacy-policy', [WebController::class, 'privacyPolicy']);
+Route::get('child-safety-standards', [WebController::class, 'childSafetyStandards']);
 Route::get('refund-policy', [WebController::class, 'refundPolicy']);
 Route::get('about-us', [WebController::class, 'aboutUs']);
 Route::get('contact-us', [WebController::class, 'contactUs']);

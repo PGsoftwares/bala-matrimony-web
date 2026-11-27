@@ -573,6 +573,19 @@ class WebController extends Controller
         return view('web.privacy-policy', compact('db', 'userAndUserDetails'));
     }
 
+    public function childSafetyStandards(): View
+    {
+        $userId = Auth::id();
+        $userAndUserDetails = DB::table('users')
+            ->join('user_details', 'users.id', '=', 'user_details.user_id')
+            ->where('users.id', $userId)
+            ->select('users.*', 'user_details.*')
+            ->first();
+
+        $db = DataSharedController::getDatabases();
+        return view('web.child-safety-standards', compact('db', 'userAndUserDetails'));
+    }
+
     public function refundPolicy(): View
     {
         $userId = Auth::id();
